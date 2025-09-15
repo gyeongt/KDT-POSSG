@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="possg.com.a.dao.TranslationDao">
+
+<!-- 모든 상품 -->
+<select id="getAllProduct" parameterType="possg.com.a.dto.ProductParam" 
+resultType="possg.com.a.dto.ProductDto">
+	select * from Product
+</select>
+
+<update id="updateProductRomanName" parameterType="possg.com.a.dto.ProductDto">
+	update Product
+	set product_roman_name = #{productRomanName}
+	where product_seq = #{productSeq}
+</update>
+
+</mapper>

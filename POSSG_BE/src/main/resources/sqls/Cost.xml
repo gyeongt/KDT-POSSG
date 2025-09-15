@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="possg.com.a.dao.CostDao">
+
+<!-- 월세 관리비 입력 -->
+<insert id="addCost" parameterType="possg.com.a.dto.CostDto">
+	insert into Cost(rent, water_bill, electricity_bill, gas_bill, total_labor_cost, security_maintenance_fee, conv_seq, cost_year, cost_month)
+	values(#{rent}, #{waterBill}, #{electricityBill}, #{gasBill}, #{totalLaborCost}, #{securityMaintenanceFee},#{convSeq}, #{costYear}, #{costMonth})
+</insert>
+
+<update id="updateCost" parameterType="possg.com.a.dto.CostDto">
+	update Cost
+	set rent = #{rent},
+	water_bill = #{waterBill},
+	electricity_bill = #{electricityBill},
+	gas_bill = #{gasBill},
+	total_labor_cost = #{totalLaborCost},
+	security_maintenance_fee = #{securityMaintenanceFee}
+	where conv_seq = #{convSeq} AND cost_year = #{costYear} AND cost_month = #{costMonth} 
+</update>
+
+<select id="selectCost" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostDto">
+	select *
+	from Cost	
+	where conv_seq = #{convSeq} and cost_year = #{costYear} and (cost_month = #{costMonth} or cost_month = #{preMonth})						
+</select>
+
+<select id="selectCostList" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostDto">
+	select *
+	from Cost	
+   	where conv_seq = #{convSeq} and (cost_year = #{costYear} or cost_year = #{preYear}) and (cost_month = #{costMonth} or cost_month = #{preMonth})	
+</select>
+
+<select id="selectYear" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostDto">
+	select *
+	from Cost	
+	where conv_seq = #{convSeq} and (cost_year = #{costYear} or cost_year = #{preYear})
+</select>
+
+
+
+<select id="selectOrderPrice" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select call_total_price as price, call_ref as ref
+	from Call_product_conv_order_list
+	where conv_seq = #{convSeq} and call_status != -1 and call_status != 0
+</select>
+
+<!-- 매출 -->
+<select id="getDeliveryPrice" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select 
+	ref,
+	price,
+	product_name,
+	quantity as count,
+	order_status,
+	not_discount	
+	from Delivery
+	where branch_name = #{branchName} and order_status != 0
+</select>
+
+<select id="getPaymentPrice" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select i.qty as count, i.price as paymentPrice, i.item_name as productName, p.purchased_at as ref, p.del, p.original_price as notDiscount
+	from Payment as p
+	join Items i on i.receipt_id = p.receipt_id
+	where p.conv_seq = #{convSeq}
+</select>
+
+<select id="paymentPrice" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select price, original_price as notDiscount, purchased_at as ref, del
+	from Payment
+	where conv_seq = #{convSeq}
+</select>
+
+<select id="bestDeliverySalesProduct" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select product_name, sum(quantity) as count, sum(price) as price
+	from Delivery
+	where branch_name = #{branchName} and order_status != -1
+	group by product_name
+	<if test="choice != null">
+	 <if test="choice == 0">
+	 	order by count desc;
+	 </if>
+	 <if test="choice == 1">
+	 	order by price desc;
+	 </if>
+	</if>
+</select>
+
+<select id="bestPaymentSalesProduct" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.CostParam">
+	select i.item_name as productName, sum(i.qty) as count, sum(i.price) as price
+	from Payment as p
+	inner join Items i on i.receipt_id = p.receipt_id
+	where conv_seq = #{convSeq} and del = '결제 완료'
+	group by i.item_name
+	<if test="choice != null">
+	 <if test="choice == 0">
+	 	order by count desc;
+	 </if>
+	 <if test="choice == 1">
+	 	order by price desc;
+	 </if>
+	</if>
+</select>
+
+<select id="cardOrCash" parameterType="possg.com.a.dto.CostParam" resultType="possg.com.a.dto.PaymentDto">
+	select *
+	from Payment
+	where conv_seq = #{convSeq} and del = '결제 완료' and purchased_at like CONCAT(#{date}, '%')
+	
+</select>
+
+</mapper>

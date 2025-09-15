@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-PossgBeApplication<POSSG_BE>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "possg.com.a.PossgBeApplication",
+            "projectName": "POSSG_BE",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
